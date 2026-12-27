@@ -2,29 +2,25 @@
 
 Winnow helps viewers use a spare few minutes for something they chose to save. The test is whether a timely suggestion helps someone finish a useful item and feel that the time was worthwhile.
 
-## In scope
+## Implementation status
 
-| Feature | What works today | What the next build should do |
+| Feature | Behavior | Verification |
 |---|---|---|
-| Redirect attention | A simulated threshold opens a pick. Native permission and app selection code exists. | With explicit permission, use real app activity to offer a relevant pick. Let the user dismiss the reminder or turn it off. |
-| Content diary | Finished picks have a date, rating and optional note. | Ask for a rating without preselecting Yes. Let the viewer confirm minutes spent. Keep the original estimate separate. |
-| Attention ROI | The diary counts items rated Yes. | Show the share of rated minutes the viewer found worthwhile and state how much time was rated. |
-| Adaptive recommendations | The app uses intention, time and recency. Real links rank ahead of samples. | Learn from past ratings while keeping the current intention and available time as firm limits. Explain the recommendation. |
-| Weekly report | Diary entries are dated. | Compare time by goal, ratings and missing observations across weeks. Keep sample data separate. |
+| Redirect attention | Each opted-in app gets a daily limit. A generic alert offers a return to Today. | Browser simulation works. Native source added, pending device tests. |
+| Content diary | No default rating. Choose Yes, Somewhat, No or Unrated and enter 1–1,440 minutes. Estimates stay separate. | Browser reflection flow and model tests. |
+| Attention ROI | Divide minutes rated Yes by minutes rated Yes, Somewhat or No. Show coverage separately. | Unit tests and sample report. |
+| Adaptive recommendations | Filter unfinished picks by goal and time. Favor real links, then source preference, duration and recency. | Unit tests cover selection and opting out. |
+| Weekly report | Show Monday–Sunday diary activity, minutes by goal, ratings, coverage and change from the previous week. | Unit tests and browser sample. |
 
 ## Example journey
 
 A viewer sets a twenty-minute Instagram reminder and chooses Learn with five minutes free. When the threshold is reached, Winnow offers a five-minute item from the viewer’s saved queue. They can dismiss it. If they finish, they record the minutes spent, rate the pick and optionally save a takeaway. The next weekly report shows how that choice contributed to their goal.
 
-## Open questions
+## Measurement decision
 
-**Which minutes should count toward Attention ROI?** Proposed starting point — use minutes the viewer confirms and rates. Show unclassified time separately when device usage is available. App usage alone cannot tell us whether a particular post was worthwhile.
+Use confirmed diary minutes. A week with 15 minutes rated Yes, 3 Somewhat, 2 No and 40 Unrated has **75% Attention ROI** (15/20) and **33% coverage** (20/60). With no rated minutes the report leaves the score empty. Older entries without minutes stay in the diary and are excluded from minute totals. Phone activity only triggers reminders.
 
-| Example for one week | Proposed diary measure | Alternative device measure |
-|---|---|---|
-| 60 minutes on tracked apps, 20 rated, 15 rated Yes | 75% of rated minutes were worthwhile. Coverage is 20 of 60 minutes if the records can be matched. | 25% of tracked time is confirmed worthwhile. The value of the 40 unrated minutes is unknown. |
-
-The proposed measure counts only Yes minutes in the numerator. Somewhat and No remain visible. If no time is rated, show an empty state. A device-wide percentage needs reliable matching between sessions and phone usage to avoid counting time twice.
+The [ranking function](../mobile/src/model.mjs) uses up to 20 recent personal ratings per source and intention. It divides Yes count minus No count by the number of ratings plus two. Somewhat is neutral. Unrated entries and samples have no influence. The viewer can turn adaptation off or delete individual reflections.
 
 ## Product and technical boundaries
 
@@ -36,7 +32,7 @@ The proposed measure counts only Yes minutes in the numerator. Somewhat and No r
 
 ## What must be verified on phones
 
-The [Android adapter](../mobile/android/app/src/main/java/app/winnow/mobile/WinnowAccessPlugin.java) reads foreground time on request. The [iPhone adapter](../mobile/ios/App/App/CapacitorView.swift) saves the selected apps. Neither currently runs a threshold monitor. Proposed engineering order — first verify diary calculations and ranking with local data, then test periodic checks on Android and a signed Device Activity extension on iPhone. Keep the preview labeled until each platform passes its own device test.
+The [Android job](../mobile/android/app/src/main/java/app/winnow/mobile/UsageReminderJob.java) periodically checks selected apps. The [iOS extension](../mobile/ios/App/UsageMonitor/Monitor.swift) receives system threshold events. Follow the [device checklist](mobile-demo.md#device-verification-checklist) to verify permission denial, activation, delivery, reset and cancellation on each platform.
 
 ## Validation and evidence
 

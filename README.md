@@ -2,7 +2,7 @@
 
 **Pick one saved video, article, or podcast that fits your goal and the time you have.**
 
-Winnow is a mobile prototype for viewers. Try a five-minute break, see a suggested pick, and record whether it was worth your time.
+Winnow is a mobile prototype for viewers. A reminder offers one alternative from your own queue. Your verdict on that pick helps decide what comes up next. The weekly report shows how much of the time you rated felt worthwhile.
 
 [Demo workflow](docs/mobile-demo.md) · [Codex Evidence Pack](CODEX_EVIDENCE_PACK.md) · [React and Capacitor source](mobile) · [Project guidance](AGENTS.md)
 
@@ -18,17 +18,29 @@ npm run release
 
 Open `mobile/release/Winnow.html` from the project root in a modern browser. If local storage is restricted for files, run `npm run dev` from the mobile folder and open the local address it prints. The single-file demo runs without a backend. Browser data is local to that browser and origin. Use sample data for review.
 
-**Try it** — select **Unwind** and **5m**, open **Nudges**, select **Facebook**, then **Review permissions**, enable the two demo switches, choose **Enable and preview** and **See my pick**. Finish the sample and save a reflection. Change the priority to **Learn** to see a different suggestion.
+**Try it** — select **Unwind** and **5m**, open **Nudges**, select **Facebook**, then **Review permissions**, enable the two demo switches, choose **Enable and preview** and **See my pick**. Finish the sample, choose a rating, enter minutes and save a reflection. In **Week**, select **Explore a sample week**. You’ll see 15 worthwhile minutes out of 20 rated (75%) and 20 rated out of 60 logged (33% coverage). Samples never change your personal score.
 
 | Feature | Prototype status |
 |---|---|
 | Paste a link, choose a goal and time, save a note | Working locally. Platform labels come from the domain. |
-| Rank picks and keep a dated diary | Working locally. Real links take priority over fictional examples. |
-| Instagram, Facebook and YouTube time reminders | Per-app simulation. On native builds only, separate opt-in controls can request OS access. |
+| Recommendations and diary | Picks adapt to ratings for the same goal and source. Disable this in Diary. Enter actual minutes and choose Yes, Somewhat, No or Unrated. |
+| Weekly report and Attention ROI | Local Monday–Sunday totals, rating coverage, minutes by goal and change from the prior week. |
+| Instagram, Facebook, YouTube and other app reminders | Browser simulation. Android periodic checks and an iOS Screen Time monitor are implemented in source. Native installation and delivery remain unverified. |
 | Scheduled, permission-based daily notification | Native code included. Device verification pending. |
 | Account login, Saved sync, native share sheet, feed access | Outside this prototype. |
 
-The [Android](mobile/android) and [iOS](mobile/ios) projects use the same React interface. Their assets and plugins have been synced. Neither has been compiled or signed here. Apple signing must include the Family Controls entitlement. The mobile prototype stores its queue separately from the original shared server.
+The [Android](mobile/android) and [iOS](mobile/ios) projects use the same React interface. Their assets and plugins have been synced. Neither has been compiled or signed here. Apple signing must include the Family Controls entitlement for both the app and the monitor extension. See the [device test checklist](docs/mobile-demo.md#device-verification-checklist). The mobile prototype stores its queue separately from the original shared server.
+
+## Verify locally
+
+Run both commands from the project root to check the mobile rules, API, Next.js routes and Python matcher.
+
+```sh
+node --test mobile/test/*.test.mjs tests/*.test.mjs
+python3 -B -m unittest discover -s tests -v
+```
+
+No credentials are needed. For custom local service addresses, copy [`.env.example`](.env.example) to a private `.env` if you do not already have one. Local environment and signing files are ignored. Keep secrets out of `VITE_*` and `NEXT_PUBLIC_*` variables.
 
 ## Original full-stack demo
 
