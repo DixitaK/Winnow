@@ -1,0 +1,16 @@
+{
+  "name": "winnow-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "description": "Winnow helps you pick a saved video, article, or podcast that fits your goal and the time you have."
+}

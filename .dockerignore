@@ -1,0 +1,7 @@
+node_modules
+.next
+.git
+outputs
+work
+*.log
+services/api/data/*.json
