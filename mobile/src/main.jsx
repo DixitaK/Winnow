@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Sun, Bookmark, Bell, BookOpen, Plus, X, Check, ArrowUpRight, Clock3, Leaf, Coffee, Lightbulb, Users, ChevronRight, Sparkles, ShieldCheck, CalendarDays } from 'lucide-react'
+import { Sun, Bookmark, Bell, BookOpen, Plus, X, Check, ArrowUpRight, Clock3, Leaf, Coffee, Lightbulb, Users, ChevronRight, Sparkles, ShieldCheck, CalendarDays, ChartColumn } from 'lucide-react'
 import { AppRules,Consent,NativeAccess } from './Access.jsx'
-import { goals, pick, complete, linkInfo, nudge } from './model.mjs'
+import { Week } from './Week.jsx'
+import { goals, recommendation, complete, linkInfo, nudge } from './model.mjs'
 import { os, openLink, persist, load, observe, daily } from './device.js'
 import './style.css'
 
-const tabs={Today:Sun,Saved:Bookmark,Nudges:Bell,Diary:BookOpen}
+const tabs={Today:Sun,Saved:Bookmark,Nudges:Bell,Diary:BookOpen,Week:ChartColumn}
 const icons=[Lightbulb,Coffee,Leaf,Users]
 function Choice({values,value,onChange,label,suffix=''}) {
   return <div className="choices" role="group" aria-label={label}>{values.map(v=>{
@@ -53,15 +54,17 @@ function Save({state,add,close}){
 }
 function Mobile({start}){
   const [s,set]=useState(start),[page,go]=useState('Today'),[sheet,show]=useState(''),[target,select]=useState(null)
-  const [rating,rate]=useState('Yes'),[time,changeTime]=useState(s.reminder||'18:00'),[error,fail]=useState(''),[busy,wait]=useState(false)
-  const best=pick(s),items=s.items.filter(i=>!i.done)
+  const [rating,rate]=useState(''),[time,changeTime]=useState(s.reminder||'18:00'),[error,fail]=useState(''),[busy,wait]=useState(false)
+  const {item:best,reason}=recommendation(s)
+  const personal=s.diary.filter(i=>!i.example)
+  const items=s.items.filter(i=>!i.done)
   const preview=os==='web'
   const close=()=>show('')
   const nav=name=>{close();go(name);window.scrollTo(0,0);document.querySelector('main')?.scrollTo(0,0)}
   const update=part=>set(prev=>({...prev,...part}))
   useEffect(()=>{persist(s).catch(()=>fail('Could not save on this device. Changes may be lost when you close Winnow.'))},[s])
   useEffect(()=>{observe(()=>nav('Today'))?.catch(()=>fail('Notification actions are unavailable.'))},[])
-  const review=item=>{select(item);rate('Yes');show('review')}
+  const review=item=>{select(item);rate('');show('review')}
   async function schedule(t){
     fail('');wait(true)
     try{await daily(t);update({reminder:t})}catch(e){fail(e.message)}finally{wait(false)}
@@ -85,7 +88,7 @@ function Mobile({start}){
         {best?<section className={'hero '+best.goal}>
           <Scene goal={best.goal}/><div className="copy"><div className="kicker"><Sparkles size={15}/>Your pick · {best.minutes} min</div>
           <h2>{best.title}</h2><small>{best.source} · {best.goal}{best.example?' · Sample':''}</small>
-          {best.note&&<p>{best.note}</p>}{actions(best)}</div></section>:<section className="panel"><h2>No match yet</h2><p>Try a longer window or save a shorter pick for this intention.</p><button className="primary" onClick={()=>show('save')}>Save a link</button></section>}
+          {best.note&&<p>{best.note}</p>}<small>{reason}</small>{actions(best)}</div></section>:<section className="panel"><h2>No match yet</h2><p>Try a longer window or save a shorter pick for this intention.</p><button className="primary" onClick={()=>show('save')}>Save a link</button></section>}
         <button className="row" onClick={()=>nav('Nudges')}><Bell size={21}/><span><strong>Set a gentle reminder</strong><small>See how a pause could work</small></span><ChevronRight size={18}/></button>
       </>}
       {page==='Saved'&&<><div className="kicker">Your queue · {items.length}</div><h1>Saved for later</h1>
@@ -95,7 +98,7 @@ function Mobile({start}){
       </>}
       {page==='Nudges'&&<>
         <div className="kicker"><Bell size={14}/>Device workflow · Simulation</div><h1>A gentle pause</h1>
-        <p>Try a usage reminder with sample time. Winnow isn’t monitoring your apps.</p>
+        <p>Try a usage reminder with sample time. Preview controls do not change device access.</p>
         <AppRules s={s} set={set} Choice={Choice} show={show}/>
         <section className="panel"><div className="kicker">Priority · {s.goal} · {s.minutes} min</div>
         <h2>{s.limit} minutes on {s.platform}</h2><p>{nudge(s)}</p><button className="primary" onClick={()=>show(s.optedIn?.[s.platform]?'nudge':'consent')}>{s.optedIn?.[s.platform]?'Simulate notification':'Review permissions'}</button></section>
@@ -108,11 +111,14 @@ function Mobile({start}){
           <button className="primary" disabled={!time||busy} onClick={()=>schedule(time)}>Schedule daily</button>
           {s.reminder&&<button className="text" disabled={busy} onClick={()=>schedule('')}>Turn off reminder</button>}</>}
       </>}
+      {page==='Week'&&<Week s={s} nav={nav}/>}
       {page==='Diary'&&<><div className="kicker">Your reflections</div><h1>Content diary</h1>
-        <section className="panel"><h2>{s.diary.length?s.diary.filter(x=>x.rating==='Yes').length+' of '+s.diary.length+' worth it':'What stayed with you?'}</h2>
-        <p>{s.diary.length?'Based on your ratings, including samples.':'Finish a pick to record what made it worth your time.'}</p>
+        <section className="panel"><h2>{personal.length?personal.length+' personal reflections':'What stayed with you?'}</h2>
+        <p>Ratings guide future picks for the same intention. Samples never affect your results.</p>
+        <button className="primary" onClick={()=>nav('Week')}>See weekly report</button>
+        <label className="row"><span>Use my ratings for picks</span><input type="checkbox" checked={s.adapt!==false} onChange={e=>update({adapt:e.target.checked})}/></label>
         {!s.diary.length&&<button className="primary" onClick={()=>nav('Today')}>Find my pick</button>}</section>
-        {s.diary.map(i=><section className="entry" key={i.id}><small>{new Date(i.finished).toLocaleDateString()} · {i.source} · {i.goal}{i.example?' · Sample':''}</small><h3>{i.title}</h3><strong>Worth it? {i.rating}</strong><p>{i.reflection}</p>
+        {s.diary.map(i=><section className="entry" key={i.id}><small>{new Date(i.finished).toLocaleDateString()} · {i.source} · {i.goal}{i.example?' · Sample':''}</small><h3>{i.title}</h3><strong>Worth it? {i.rating} · {i.spent?i.spent+' min':'Time unconfirmed'}</strong><p>{i.reflection}</p>
         <button className="text" onClick={()=>show('remove:'+i.id)}>Delete entry</button></section>)}
       </>}
     </main>
@@ -122,9 +128,11 @@ function Mobile({start}){
       <button className="text" onClick={()=>show('remove:'+target.id)}>Remove from queue</button></Sheet>}
     {sheet.startsWith('remove:')&&<Sheet title="Remove this item?" close={close}><p>This removes the item and any attached note from this device.</p><button className="primary" onClick={()=>{const keep=i=>'remove:'+i.id!==sheet;update({items:s.items.filter(keep),diary:s.diary.filter(keep)});close()}}>Confirm removal</button></Sheet>}
     {sheet==='review'&&<Sheet title="Worth your time?" close={close}><p>{target.title}</p>
-      <Choice values={['Yes','Somewhat','No']} value={rating} onChange={rate} label="Worth your time"/>
-      <form onSubmit={e=>{e.preventDefault();set(complete(s,target.id,rating,new FormData(e.currentTarget).get('note').trim()));nav('Diary')}}>
-      <label>One thing to remember <span>Optional</span><textarea rows="3" name="note" maxLength={500} placeholder="What will you take away?"/></label><button className="primary">Save reflection</button></form></Sheet>}
+      <Choice values={['Yes','Somewhat','No','Unrated']} value={rating} onChange={rate} label="Worth your time"/>
+      <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget); if(!rating)return;set(complete(s,target.id,rating,f.get('note').trim(),Date.now(),Number(f.get('spent'))));nav('Diary')}}>
+      <label>Minutes spent<input name="spent" type="number" required min="1" max="1440" step="1" placeholder={'Estimate was '+target.minutes+' min'}/></label>
+      <small>{target.example?'Sample. Excluded from your weekly report and ranking.':'Choose Unrated to log time without scoring it.'}</small>
+      <label>One thing to remember <span>Optional</span><textarea rows="3" name="note" maxLength={500} placeholder="What will you take away?"/></label><button className="primary" disabled={!rating}>Save reflection</button></form></Sheet>}
     {sheet==='consent'&&<Sheet title="Reminder access" close={close}><Consent s={s} set={set} close={close} show={show}/></Sheet>}
     {sheet==='nudge'&&<Sheet title="Winnow" close={close}><div className="kicker">Simulated notification · Now</div><h3>{s.limit} min on {s.platform} today</h3><p>{nudge(s)}</p>
       <button className="primary" onClick={()=>nav('Today')}>See my pick</button><button className="text" onClick={close}>Dismiss</button></Sheet>}
