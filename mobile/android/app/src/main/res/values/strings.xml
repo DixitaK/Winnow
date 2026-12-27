@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Winnow</string>
+    <string name="title_activity_main">Winnow</string>
+    <string name="package_name">app.winnow.mobile</string>
+    <string name="custom_url_scheme">app.winnow.mobile</string>
+</resources>

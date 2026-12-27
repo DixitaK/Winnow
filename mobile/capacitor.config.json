@@ -1,0 +1,7 @@
+{
+  "appId": "app.winnow.mobile",
+  "appName": "Winnow",
+  "webDir": "dist",
+  "backgroundColor": "#fbfaf6",
+  "android": { "allowMixedContent": false }
+}
