@@ -57,6 +57,21 @@ All event times below are UTC on 2026-12-27. S1 refers to the full session ID ab
 | Ship | S1 · T9 | 10:01:58.477 | Packaged the standalone HTML demo with source and checked archive contents. [Walkthrough](docs/mobile-demo.md). | B, C, D | `gpt-6.3-astra / high` | High supported packaging and verification across several artifacts. Local release only. |
 | Automate | S1 · T9 | 09:52:37.230 | Ran the repeatable [release script](mobile/scripts/release.mjs) after correcting the bundler return shape. | B | `gpt-6.3-astra / high` | High fit diagnosing a failed build step and validating the new packaging path. |
 
+### Codex skills, connectors and tools
+
+The following examples explain the purpose of each capability. Turn references point to the log in section 4. The [challenge rubric](https://www.geeksforgeeks.org/build-with-codex-access-code) evaluates how well the capabilities fit the task.
+
+| Capability | Reason for using it | Observed result |
+|---|---|---|
+| `visualize` skill · T8 | Explore a reminder without connecting anyone’s social account. | Created an interactive concept for selecting a threshold, opening a pick and rating it. This was an in-chat mockup. |
+| GitHub connector · T10 | Check the account and whether a Winnow repository already existed. | Read-only login and repository lookups. No publication through this connector. |
+| Codex desktop thread tools · T9 | Verify model settings and timing without guessing. | Checked thread metadata. Section 4 uses the approved local session log for per-turn figures. |
+| Web research · T1, T2, T8, T11 | Check competition rules, competing products and platform access. | Identified limits on private feed access and narrowed the prototype to user-selected content. |
+| Browser automation · T8, T9 | Test the user journey beyond a successful compile. | Verified the sample recommendation, simulated reminder and default-off access switches. |
+| Shell, file editing and Git · T2, T3, T9, T11 | Implement and check changes against the repository guidance. | Built and packaged the demo, added repeatable tests and preserved feature commits. |
+
+Capacitor Browser, Preferences and Local Notifications are application dependencies. They are separate from the Codex capabilities above.
+
 ### Git cross-reference
 
 Verified with `git log --stat --date=iso` on `main`. Git author dates retain their original offsets. The commit containing this revised report falls after the evidence cutoff.
