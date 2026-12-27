@@ -52,3 +52,5 @@ h3,button{overflow-wrap:anywhere}
 button:disabled{opacity:.45;cursor:default}
 nav{padding-inline:6px}nav button{font-size:11px;min-width:0}
 .panel .primary+.primary,.panel .secondary+.primary{margin-top:10px}
+
+.nativeRule span{min-width:0;overflow-wrap:anywhere}.nativeRule button{flex-shrink:0;margin-left:12px;text-decoration:underline}.panel .choices+.primary{margin-top:12px}

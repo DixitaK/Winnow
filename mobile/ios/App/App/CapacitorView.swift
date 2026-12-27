@@ -1,6 +1,8 @@
 import SwiftUI
 import Capacitor
 import FamilyControls
+import DeviceActivity
+import UserNotifications
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -23,6 +25,8 @@ public class WinnowAccessPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "authorize", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "enable", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "disable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)
     ]
     private let selectionKey = "winnow.privateSelection"
@@ -33,11 +37,69 @@ public class WinnowAccessPlugin: CAPPlugin, CAPBridgedPlugin {
         else { return FamilyActivitySelection() }
         return saved
     }
+    private let ruleKey = "winnow.reminderRules"
+    private func savedRules() -> [String:Int] {
+        UserDefaults.standard.dictionary(forKey: ruleKey) as? [String:Int] ?? [:]
+    }
+
+    @objc func enable(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            guard AuthorizationCenter.shared.authorizationStatus == .approved,
+                  [.authorized, .provisional].contains(settings.authorizationStatus),
+                  let minutes = call.getInt("minutes"), (1...1440).contains(minutes),
+                  let label = call.getString("app"), !label.isEmpty, label.count <= 32,
+                  self.selection().applicationTokens.count == 1 else {
+                call.reject("Choose one app and allow Screen Time and notifications.")
+                return
+            }
+            let schedule = DeviceActivitySchedule(
+                intervalStart: DateComponents(hour: 0, minute: 0),
+                intervalEnd: DateComponents(hour: 23, minute: 59, second: 59),
+                repeats: true)
+            let event = DeviceActivityEvent(applications: self.selection().applicationTokens,
+                                            threshold: DateComponents(minute: minutes))
+            do {
+                try DeviceActivityCenter().startMonitoring(DeviceActivityName("winnow." + label),
+                    during: schedule, events: [DeviceActivityEvent.Name("limit"):event])
+                var rules = self.savedRules()
+                rules[label] = minutes
+                UserDefaults.standard.set(rules, forKey: self.ruleKey)
+                UserDefaults.standard.removeObject(forKey: self.selectionKey)
+                call.resolve()
+            } catch {
+                call.reject("Could not start monitoring. Check Screen Time access or remove another rule.")
+            }
+        }
+    }
+
+    @objc func disable(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let label = call.getString("app") else {
+                call.reject("Missing reminder name.")
+                return
+            }
+            let name = "winnow." + label
+            DeviceActivityCenter().stopMonitoring([DeviceActivityName(name)])
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [name])
+            var rules = self.savedRules()
+            rules.removeValue(forKey: label)
+            UserDefaults.standard.set(rules, forKey: self.ruleKey)
+            call.resolve()
+        }
+    }
+
     @objc func status(_ call: CAPPluginCall) {
         Task { @MainActor in
             let allowed = AuthorizationCenter.shared.authorizationStatus == .approved
-            if !allowed { UserDefaults.standard.removeObject(forKey: self.selectionKey) }
-            call.resolve(["allowed": allowed, "count": self.selection().applicationTokens.count])
+            if !allowed {
+                UserDefaults.standard.removeObject(forKey: self.selectionKey)
+                DeviceActivityCenter().stopMonitoring()
+                UserDefaults.standard.removeObject(forKey: self.ruleKey)
+            }
+            let active = Set(DeviceActivityCenter().activities.map { $0.rawValue })
+            let rules = self.savedRules().filter { active.contains("winnow." + $0.key) }
+            call.resolve(["allowed": allowed, "count": self.selection().applicationTokens.count, "rules":rules])
         }
     }
     @objc func clear(_ call: CAPPluginCall) {
@@ -78,7 +140,7 @@ private struct WinnowPicker: View {
     var body: some View {
         NavigationStack {
             FamilyActivityPicker(selection: $chosen)
-                .navigationTitle("Choose individual apps")
+                .navigationTitle("Choose one app")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -86,7 +148,7 @@ private struct WinnowPicker: View {
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save") { finish(chosen) }
-                            .disabled(chosen.applicationTokens.isEmpty || !chosen.categoryTokens.isEmpty || !chosen.webDomainTokens.isEmpty)
+                            .disabled(chosen.applicationTokens.count != 1 || !chosen.categoryTokens.isEmpty || !chosen.webDomainTokens.isEmpty)
                     }
                 }
         }

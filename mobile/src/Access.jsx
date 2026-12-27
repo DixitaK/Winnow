@@ -45,8 +45,11 @@ export function Consent({s,set,close,show}){
     <button className="text" onClick={()=>save(false)}>{s.optedIn?.[s.platform]?'Turn off preview':'Not now'}</button>
   </>
 }
-export function NativeAccess(){
-  const [info,status]=useState({}),[message,say]=useState('')
+export function NativeAccess({Choice}){
+  const [info,status]=useState({}),[message,say]=useState(''),[busy,wait]=useState(false)
+  const [chosen,setChosen]=useState(''),[minutes,setMinutes]=useState(20)
+  const android=os==='android'
+  const ready=info.allowed&&info.notifications
   async function refresh(){
     try{status(await deviceStatus())}catch{say('Access status unavailable on this device.')}
   }
@@ -57,27 +60,36 @@ export function NativeAccess(){
     return ()=>document.removeEventListener('visibilitychange',resume)
   },[])
   async function ask(fn){
-    say('')
-    try{await fn();await refresh()}catch(e){say(e.message||'Permission not granted. You can keep using the queue.')}
+    say('');wait(true)
+    try{await fn()}catch(e){say(e.message||'Permission not granted. You can keep using the queue.')}
+    finally{await refresh();wait(false)}
   }
+  const rules=Object.entries(info.rules||{})
+  const label=chosen.trim()
   return <section className="panel">
-    <h2>Phone permissions</h2>
-    <p>Optional. These buttons use real system settings. Usage alerts above remain simulated.</p>
-    {os==='android'?<>
-      <p>Android Usage Access covers all apps. Winnow filters the daily report to the app you choose, on request. The result stays here.</p>
-      <button className="secondary" onClick={()=>ask(()=>access.authorize())}>{info.allowed?'Manage':'Open'} Usage Access</button>
-      {info.allowed&&<button className="primary" onClick={()=>ask(async()=>{
-        const item=await access.choose()
-        say(item.name+' · about '+item.minutes+' min in the latest daily usage report.')
-      })}>Choose installed app and check time</button>}
-    </>:<>
-      <p>Apple lets you select apps privately. Only the number selected is shown here. Each selection replaces the last one.</p>
-      <button className="secondary" onClick={()=>ask(()=>access.authorize())}>{info.allowed?'Choose apps':'Allow Screen Time and choose apps'}</button>
-      {info.allowed&&<small>{info.count||0} selected</small>}
-      {info.count>0&&<button className="text" onClick={()=>ask(()=>access.clear())}>Clear selection</button>}
+    <div className="kicker">On this phone</div><h2>Usage reminders</h2>
+    <p>Choose an app and a daily limit. Tap the alert to see your current pick. Alerts keep your saved titles private.</p>
+    <p>{android?'Android grants device-wide Usage Access. Only selected apps are timed. Checks run periodically and may be delayed.':'Choose one app in Screen Time and give its reminder a name. Winnow uses Apple’s private selection and cannot read the app name.'}</p>
+    <button className="secondary" disabled={busy} onClick={()=>ask(async()=>{
+      await access.authorize()
+      if(!android)setChosen('')
+    })}>{android?(info.allowed?'Manage Usage Access':'Open Usage Access'):(info.allowed?'Select an app':'Allow Screen Time and select')}</button>
+    {android&&info.allowed&&<button className="primary" disabled={busy} onClick={()=>ask(async()=>setChosen((await access.choose()).name))}>Choose installed app</button>}
+    <button className="text" disabled={busy||info.notifications} onClick={()=>ask(permission)}>{info.notifications?'Notifications allowed':'Allow notifications'}</button>
+    {info.allowed&&(android?chosen:info.count===1)&&<>
+      {android?<p>Selected · {chosen}</p>:<label>Reminder name<input value={chosen} onChange={e=>setChosen(e.target.value)} maxLength={32} placeholder="e.g. Instagram"/></label>}
+      <h3>Daily time limit</h3>
+      <Choice values={[10,20,30,60]} label="Device limit" value={minutes} onChange={setMinutes} suffix="m"/>
+      <button className="primary" disabled={busy||!ready||!label||Object.hasOwn(Object.prototype,label)} onClick={()=>ask(async()=>{
+        await access.enable({app:label,minutes})
+        setChosen('');say('Reminder saved on this phone.')
+      })}>{Object.hasOwn(info.rules||{},label)?'Replace reminder':'Enable usage reminder'}</button>
+      {!android&&<button className="text" disabled={busy} onClick={()=>ask(()=>access.clear())}>Clear selection</button>}
     </>}
-    <button className="text" disabled={info.notifications} onClick={()=>ask(permission)}>{info.notifications?'Notifications allowed':'Allow notifications'}</button>
-    <small>Revoke access anytime in system settings.</small>
+    {rules.length>0&&<h3>{ready?'Configured reminders':'Paused · check permissions'}</h3>}
+    {rules.map(([app,limit])=><div key={app} className="line nativeRule"><span>{app} · {limit}m</span>
+      <button disabled={busy} onClick={()=>ask(()=>access.disable({app}))}>Turn off</button></div>)}
+    <small>Revoke access in system settings at any time.</small>
     <p role="status">{message}</p>
   </section>
 }

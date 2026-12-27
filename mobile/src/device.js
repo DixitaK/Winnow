@@ -35,6 +35,12 @@ export async function daily(time){
 }
 export function observe(onHome){
   if(os==='web') return
+  if(os==='android'){
+    const handle=()=>access.takeOpen().then(({open})=>{if(open)onHome()}).catch(()=>{})
+    window.addEventListener('winnowPick',handle)
+    document.addEventListener('visibilitychange',handle)
+    handle()
+  }
   return notifications.addListener('localNotificationActionPerformed',onHome)
 }
 

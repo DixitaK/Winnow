@@ -97,13 +97,14 @@ function Mobile({start}){
         {items.some(i=>i.example)&&<button className="text" onClick={()=>update({items:s.items.filter(i=>!i.example||i.done)})}>Remove queue samples</button>}
       </>}
       {page==='Nudges'&&<>
-        <div className="kicker"><Bell size={14}/>Device workflow · Simulation</div><h1>A gentle pause</h1>
+        <div className="kicker"><Bell size={14}/>Reminders</div><h1>A gentle pause</h1>
+        {!preview&&<NativeAccess Choice={Choice}/>}
+        <h2>Try a simulation</h2>
         <p>Try a usage reminder with sample time. Preview controls do not change device access.</p>
         <AppRules s={s} set={set} Choice={Choice} show={show}/>
         <section className="panel"><div className="kicker">Priority · {s.goal} · {s.minutes} min</div>
         <h2>{s.limit} minutes on {s.platform}</h2><p>{nudge(s)}</p><button className="primary" onClick={()=>show(s.optedIn?.[s.platform]?'nudge':'consent')}>{s.optedIn?.[s.platform]?'Simulate notification':'Review permissions'}</button></section>
         <button className="row" onClick={()=>show('permissions')}><ShieldCheck size={20}/><span>How device access would work</span><ChevronRight size={18}/></button>
-        {!preview&&<NativeAccess/>}
         <h3><CalendarDays size={16}/>Daily reminder</h3>
         {preview?<p>Scheduled notifications need the installed app. This preview sends none.</p>:<>
           <p>{s.reminder?'Scheduled daily at '+s.reminder:'Optional local notification. No usage access required.'}</p>
@@ -136,7 +137,7 @@ function Mobile({start}){
     {sheet==='consent'&&<Sheet title="Reminder access" close={close}><Consent s={s} set={set} close={close} show={show}/></Sheet>}
     {sheet==='nudge'&&<Sheet title="Winnow" close={close}><div className="kicker">Simulated notification · Now</div><h3>{s.limit} min on {s.platform} today</h3><p>{nudge(s)}</p>
       <button className="primary" onClick={()=>nav('Today')}>See my pick</button><button className="text" onClick={close}>Dismiss</button></Sheet>}
-    {sheet==='permissions'&&<Sheet title="Device access" close={close}><p>Proposed flow for usage reminders</p><h3>Android</h3><p>Choose an app, grant Usage Access in Settings, then allow notifications. A periodic check may deliver a reminder later than the threshold.</p><h3>iPhone</h3><p>Authorize Screen Time, choose apps in Apple’s picker, then allow notifications. Distribution requires Apple’s Family Controls approval.</p><p>Both would count time locally. No access to feeds or messages is needed.</p></Sheet>}
+    {sheet==='permissions'&&<Sheet title="Device access" close={close}><p>Usage reminders need the installed app.</p><h3>Android</h3><p>Grant Usage Access in Settings, then allow notifications. Choose an installed app and turn on its reminder. Android may delay periodic checks.</p><h3>iPhone</h3><p>Authorize Screen Time, choose one app per rule in Apple’s picker, then allow notifications. Distribution requires Apple’s Family Controls approval.</p><p>Both use local activity data. No access to feeds or messages is needed.</p></Sheet>}
   </div>
 }
 const root=createRoot(document.getElementById('root'))

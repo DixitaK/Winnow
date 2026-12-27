@@ -1,33 +1,56 @@
 package app.winnow.mobile;
 
 import android.app.Activity;
-import android.app.AppOpsManager;
-import android.app.usage.UsageStats;
-import android.app.usage.UsageStatsManager;
+import android.app.NotificationManager;
 import android.content.ComponentName;
-import android.content.Context;
 import android.content.Intent;
-import android.os.Process;
 import android.provider.Settings;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.List;
+
 
 @CapacitorPlugin(name = "WinnowAccess")
 public class WinnowAccessPlugin extends Plugin {
-    private boolean allowed() {
-        AppOpsManager ops = (AppOpsManager)getContext().getSystemService(Context.APP_OPS_SERVICE);
-        return ops != null && ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-            Process.myUid(), getContext().getPackageName()) == AppOpsManager.MODE_ALLOWED;
-    }
+    private String lastPicked;
+    private boolean allowed() { return UsageReminderJob.allowed(getContext()); }
 
     @PluginMethod public void status(PluginCall call) {
-        JSObject out = new JSObject();
-        out.put("allowed", allowed());
+        JSObject out = new JSObject(), rules = new JSObject();
+        out.put("allowed",allowed());
+        UsageReminderJob.rules(getContext()).getAll().forEach((pkg,minutes)->rules.put(pkg,minutes));
+        out.put("rules",rules);
+        call.resolve(out);
+    }
+
+    @PluginMethod public void enable(PluginCall call) {
+        String pkg = call.getString("app");
+        Integer limit = call.getInt("minutes");
+        if(pkg==null || !pkg.equals(lastPicked) || limit==null || limit<1 || limit>1440) {
+            call.reject("Choose an app and a time limit first."); return;
+        }
+        if(!allowed() || !getContext().getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+            call.reject("Allow usage and notifications first."); return;
+        }
+        UsageReminderJob.rules(getContext()).edit().putInt(pkg,limit).apply();
+        if(!UsageReminderJob.schedule(getContext())) {
+            UsageReminderJob.rules(getContext()).edit().remove(pkg).apply();
+            call.reject("This phone could not schedule background checks."); return;
+        }
+        lastPicked=null;
+        status(call);
+    }
+
+    @PluginMethod public void disable(PluginCall call) {
+        String pkg=call.getString("app");
+        if(pkg!=null) UsageReminderJob.remove(getContext(),pkg);
+        status(call);
+    }
+
+    @PluginMethod public void takeOpen(PluginCall call) {
+        JSObject out=new JSObject();
+        out.put("open",MainActivity.pendingPick.getAndSet(false));
         call.resolve(out);
     }
 
@@ -62,22 +85,9 @@ public class WinnowAccessPlugin extends Plugin {
             call.reject("No app selected or access revoked.");
             return;
         }
-        String pkg = chosen.getPackageName();
-        long start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
-        UsageStatsManager usage = (UsageStatsManager)getContext().getSystemService(Context.USAGE_STATS_SERVICE);
-        try {
-            List<UsageStats> reports = usage.queryUsageStats(UsageStatsManager.INTERVAL_DAILY,
-                start, System.currentTimeMillis());
-            UsageStats latest = null;
-            if (reports != null) for (UsageStats row : reports) {
-                if (pkg.equals(row.getPackageName()) &&
-                    (latest == null || row.getLastTimeStamp() > latest.getLastTimeStamp())) latest = row;
-            }
-            if (latest == null) { call.reject("No daily usage report available for this app."); return; }
-            JSObject out = new JSObject();
-            out.put("name", pkg);
-            out.put("minutes", latest.getTotalTimeInForeground()/60000L);
-            call.resolve(out);
-        } catch (RuntimeException e) { call.reject("Unable to read usage. Check Usage Access."); }
+        lastPicked=chosen.getPackageName();
+        JSObject out=new JSObject();
+        out.put("name",lastPicked);
+        call.resolve(out);
     }
 }
