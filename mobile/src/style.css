@@ -31,3 +31,12 @@ label{display:block}label span{color:var(--muted);font-weight:400}input,textarea
  .scene{height:91px;object-fit:cover}.copy{padding:12px 17px}.hero h2{font-size:24px;margin:6px 0}
  .hero p,.actions{margin:7px 0 0}
 }
+
+select{display:block;width:100%;font-size:16px;border:1px solid #c9d6cc;background:white;color:inherit;padding:12px;border-radius:12px;margin-top:7px}
+summary{color:var(--green);cursor:pointer;font-size:14px;padding:9px 0}
+input[type=checkbox]{width:25px;height:25px;accent-color:var(--green);margin:0;flex-shrink:0}
+.rules,.inline{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.rules button{font-size:13px;background:#e8eee3;border-radius:12px;padding:7px;margin-top:8px;overflow-wrap:anywhere}
+.inline input{width:65%;margin:0}
+label.row{cursor:pointer;margin:6px 0 15px}
+h3,button{overflow-wrap:anywhere}

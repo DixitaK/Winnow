@@ -1,5 +1,14 @@
 export const goals = ['Learn', 'Unwind', 'Create', 'Connect']
 export const apps = ['Instagram', 'YouTube', 'Facebook']
+export function selectApp(state,platform) {
+  return {...state,platform,limit:state.limits?.[platform] || 20}
+}
+export function setLimit(state,limit) {
+  return {...state,limit,limits:{...state.limits,[state.platform]:limit}}
+}
+export function setOptIn(state,enabled) {
+  return {...state,optedIn:{...state.optedIn,[state.platform]:enabled}}
+}
 export function initial() {
   const samples = [
     ['Learn', 'The art of a good question', 'YouTube', 8, 'Try one question at my next meeting.'],
@@ -8,7 +17,7 @@ export function initial() {
     ['Connect', 'A Sunday walk with friends', 'Facebook', 6, 'Pick a trail for this weekend.'],
     ['Learn', 'One small habit to start today', 'Podcast', 4, 'Make the next step easy.']
   ]
-  return { goal:'Learn', minutes:10, platform:apps[0], limit:20, enabled:false, reminder:'',
+  return { goal:'Learn', minutes:10, platform:apps[0], limit:20, limits:{}, optedIn:{}, reminder:'',
     items:samples.map(([goal,title,source,minutes,note],id)=>({goal,title,source,minutes,note,id,url:'',example:true,createdAt:id})), diary:[] }
 }
 export function pick(state) {

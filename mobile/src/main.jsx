@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Sun, Bookmark, Bell, BookOpen, Plus, X, Check, ArrowUpRight, Clock3, Leaf, Coffee, Lightbulb, Users, ChevronRight, Sparkles, ShieldCheck, CalendarDays } from 'lucide-react'
-import { goals, apps, pick, complete, linkInfo, nudge } from './model.mjs'
+import { AppRules,Consent,NativeAccess } from './Access.jsx'
+import { goals, pick, complete, linkInfo, nudge } from './model.mjs'
 import { os, openLink, persist, load, observe, daily } from './device.js'
 import './style.css'
 
@@ -95,11 +96,11 @@ function Mobile({start}){
       {page==='Nudges'&&<>
         <div className="kicker"><Bell size={14}/>Device workflow · Simulation</div><h1>A gentle pause</h1>
         <p>Try a usage reminder with sample time. Winnow isn’t monitoring your apps.</p>
-        <h3>When I use</h3><Choice values={apps} value={s.platform} onChange={platform=>update({platform})} label="App to simulate"/>
-        <h3>For this long today</h3><Choice values={[10,20,30,60]} value={s.limit} onChange={limit=>update({limit})} suffix="m" label="Daily time threshold"/>
+        <AppRules s={s} set={set} Choice={Choice} show={show}/>
         <section className="panel"><div className="kicker">Priority · {s.goal} · {s.minutes} min</div>
-        <h2>{s.limit} minutes on {s.platform}</h2><p>{nudge(s)}</p><button className="primary" onClick={()=>show('nudge')}>Simulate notification</button></section>
+        <h2>{s.limit} minutes on {s.platform}</h2><p>{nudge(s)}</p><button className="primary" onClick={()=>show(s.optedIn?.[s.platform]?'nudge':'consent')}>{s.optedIn?.[s.platform]?'Simulate notification':'Review permissions'}</button></section>
         <button className="row" onClick={()=>show('permissions')}><ShieldCheck size={20}/><span>How device access would work</span><ChevronRight size={18}/></button>
+        {!preview&&<NativeAccess/>}
         <h3><CalendarDays size={16}/>Daily reminder</h3>
         {preview?<p>Scheduled notifications need the installed app. This preview sends none.</p>:<>
           <p>{s.reminder?'Scheduled daily at '+s.reminder:'Optional local notification. No usage access required.'}</p>
@@ -124,6 +125,7 @@ function Mobile({start}){
       <Choice values={['Yes','Somewhat','No']} value={rating} onChange={rate} label="Worth your time"/>
       <form onSubmit={e=>{e.preventDefault();set(complete(s,target.id,rating,new FormData(e.currentTarget).get('note').trim()));nav('Diary')}}>
       <label>One thing to remember <span>Optional</span><textarea rows="3" name="note" maxLength={500} placeholder="What will you take away?"/></label><button className="primary">Save reflection</button></form></Sheet>}
+    {sheet==='consent'&&<Sheet title="Reminder access" close={close}><Consent s={s} set={set} close={close} show={show}/></Sheet>}
     {sheet==='nudge'&&<Sheet title="Winnow" close={close}><div className="kicker">Simulated notification · Now</div><h3>{s.limit} min on {s.platform} today</h3><p>{nudge(s)}</p>
       <button className="primary" onClick={()=>nav('Today')}>See my pick</button><button className="text" onClick={close}>Dismiss</button></Sheet>}
     {sheet==='permissions'&&<Sheet title="Device access" close={close}><p>Proposed flow for usage reminders</p><h3>Android</h3><p>Choose an app, grant Usage Access in Settings, then allow notifications. A periodic check may deliver a reminder later than the threshold.</p><h3>iPhone</h3><p>Authorize Screen Time, choose apps in Apple’s picker, then allow notifications. Distribution requires Apple’s Family Controls approval.</p><p>Both would count time locally. No access to feeds or messages is needed.</p></Sheet>}

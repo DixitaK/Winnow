@@ -5,3 +5,6 @@ outputs
 work
 *.log
 services/api/data/*.json
+
+mobile
+.DS_Store

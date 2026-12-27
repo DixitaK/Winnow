@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor,registerPlugin } from '@capacitor/core'
 import { Preferences } from '@capacitor/preferences'
 import { LocalNotifications as notifications } from '@capacitor/local-notifications'
 import { Browser } from '@capacitor/browser'
@@ -21,7 +21,7 @@ export async function openLink(link){
   if(os==='web') window.open(url,'_blank','noopener,noreferrer')
   else await Browser.open({url})
 }
-async function permission(){
+export async function permission(){
   if(os==='web') throw Error('This is a preview. Install the mobile build for device notifications.')
   if((await notifications.requestPermissions()).display!=='granted') throw Error('Allow notifications in Settings to enable reminders.')
 }
@@ -36,4 +36,10 @@ export async function daily(time){
 export function observe(onHome){
   if(os==='web') return
   return notifications.addListener('localNotificationActionPerformed',onHome)
+}
+
+export const access=registerPlugin('WinnowAccess')
+export async function deviceStatus(){
+  const result=await access.status()
+  return {...result,notifications:(await notifications.checkPermissions()).display==='granted'}
 }

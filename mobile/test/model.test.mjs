@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {initial,pick,linkInfo,complete,nudge} from '../src/model.mjs'
+import {selectApp,setLimit,setOptIn,initial,pick,linkInfo,complete,nudge} from '../src/model.mjs'
 test('changing intention changes the recommendation within the same budget',()=>{
  const s=initial()
  assert.equal(pick(s).minutes,8)
@@ -33,4 +33,21 @@ test('reminder preview handles a queue without matches',()=>{
  const s=initial()
  assert.ok(nudge(s).includes(pick(s).title))
  assert.match(nudge({...s,items:[]}),/pause/)
+})
+
+test('app reminders are off by default and keep independent limits',()=>{
+ let s=initial()
+ assert.ok(!s.optedIn.Instagram)
+ s=setOptIn(setLimit(s,10),true)
+ s=selectApp(s,'YouTube')
+ assert.ok(!s.optedIn.YouTube)
+ s=setOptIn(setLimit(s,30),true)
+ s=setOptIn(setLimit(selectApp(s,'Facebook'),60),true)
+ assert.equal(selectApp(s,'Instagram').limit,10)
+ assert.equal(selectApp(s,'YouTube').limit,30)
+ assert.equal(selectApp(s,'Facebook').limit,60)
+ s=setOptIn(s,false)
+ assert.equal(s.optedIn.Facebook,false)
+ assert.ok(s.optedIn.YouTube)
+ assert.equal(selectApp(s,'Other social app').limit,20)
 })

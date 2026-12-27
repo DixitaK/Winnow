@@ -9,3 +9,5 @@ __pycache__/
 !.env.example
 services/api/data/*.json
 outputs/*.zip
+
+.DS_Store
