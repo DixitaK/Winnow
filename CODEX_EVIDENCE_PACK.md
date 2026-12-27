@@ -72,6 +72,18 @@ The following examples explain the purpose of each capability. Turn references p
 
 Capacitor Browser, Preferences and Local Notifications are application dependencies. They are separate from the Codex capabilities above.
 
+### Planning follow-up after the snapshot
+
+On 2026-12-27 the builder requested a revision of the existing [mobile build plan](docs/build-plan.md). The same approved S1 conversation records this follow-up in turn `01a2b88c-b9fe-7860-bf04-b584929a4783` with `gpt-6.3-astra` and high effort. High effort fits the distinction between measured usage, self-reported time and unrated activity.
+
+| UTC time | Capability | Result |
+|---|---|---|
+| 17:33:27.096 | Bundled `plan` skill, version 0.45.2 | Read the planning workflow and applied it to the existing Markdown brief. The revised brief separates shipped behavior from planned work and asks how to define worthwhile time. |
+| 17:33:34.016 | `spawn_agent` for requirements research | The read-only review identified a preselected positive rating, samples mixed into the diary total and missing native background monitoring. These findings informed the plan. |
+| 17:33:38.981 | Software and Markdown planning guides | Used the existing repository brief, a viewer journey, an example calculation and acceptance checks. |
+
+The original plan predated this skill-assisted revision. There is no verified invocation of the `/plan` composer command. The main usage tables retain their stated cutoff. No separate researcher session was read or counted.
+
 ### Git cross-reference
 
 Verified with `git log --stat --date=iso` on `main`. Git author dates retain their original offsets. The commit containing this revised report falls after the evidence cutoff.
@@ -153,4 +165,4 @@ Tool labels and counts come from `function_call` and `custom_tool_call` records.
 - **`gpt-6.3-astra` · high, T4–T11.** The setting fit cross-platform permissions, the mobile release failure and evidence reconciliation. It also remained active for two naming turns and routine documentation. The log shows no low-effort turn.
 - **Improvement for the next build.** Use lower effort for copy and naming. Reserve high effort for architectural decisions, difficult debugging and cross-service validation. Log the reason at the time of a switch.
 
-Model and effort come from `turn_context` joined by turn ID. T8 has two context records with identical settings and is counted once. No use of a dedicated plan mode, an independent review agent or a hosted automation run is inferred from ordinary planning, source inspection or local scripts.
+Model and effort come from `turn_context` joined by turn ID. T8 has two context records with identical settings and is counted once. The later Plan skill activity is listed separately in section 3.
