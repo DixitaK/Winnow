@@ -13,9 +13,9 @@ Winnow helps viewers decide what to watch, read or listen to when they have only
 | Field | Verified information |
 |---|---|
 | Solo-builder confirmation | N/A for a signed or explicit declaration. One Git author identity across all eleven commits at cutoff. |
-| Repository URL | N/A. No remote was configured at cutoff. |
+| Repository URL | [DixitaK/Winnow](https://github.com/DixitaK/Winnow) · public repository verified after the session snapshot. |
 | Runnable release | Local standalone `Winnow.html` in the review bundle. Rebuild with `npm ci` and `npm run release` in `mobile/`. See the [walkthrough](docs/mobile-demo.md). |
-| Public live URL | N/A |
+| Public live URL | N/A. The browser release is prepared locally. |
 | Session S1 | `01a2b6b6-138a-7102-b19e-7506608514d2` |
 | First and last log timestamps | 2026-12-27T08:55:15.659Z → 2026-12-27T17:44:09.178Z |
 | Elapsed window | 08:48:53.519 (hours, minutes, seconds). Includes idle time between turns. |
@@ -116,6 +116,10 @@ Verified with `git log --stat --date=iso` on `main`. Git author dates retain the
 | Browser verification | The Unwind choice and five-minute budget produced the Kyoto sample. The simulated notification returned to that pick. The permission preview started with both switches off. Week showed 75% ROI and 33% coverage in example mode. Saving an eight-minute sample reflection left the personal report empty. |
 | Native verification | Assets synced to both projects. Android manifest XML, Swift syntax and Apple project structure were checked. Native compilation, installation on a physical device, operating-system permission flows and actual alert delivery remain unverified. |
 | Product validation | No user study, production deployment, authenticated social import or measured reduction in screen time is claimed. |
+
+### Release preparation after the snapshot
+
+The GitHub connector verified the public repository. Browser automation captured [six mobile views](README.md#a-five-minute-break-with-winnow) at 430 × 932 using sample entries. The local release build reproduced the same standalone HTML. The [manual Pages workflow](.github/workflows/winnow-pages.yml) and [release guide](docs/runnable-demo.md) prepare a judge-facing link. No hosted deployment or native installation is claimed. These checks fall outside the usage totals above.
 
 ## 4. Chronological Session & Turn Log
 

@@ -1,0 +1,54 @@
+name: Publish Winnow demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winnow-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+      - name: Install locked mobile dependencies
+        working-directory: mobile
+        run: npm ci
+      - name: Test and build the standalone demo
+        working-directory: mobile
+        run: npm run release
+      - name: Stage only the browser app
+        run: |
+          mkdir _site
+          cp mobile/release/Winnow.html _site/index.html
+          test -s _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish browser demo
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -6,6 +6,25 @@ Winnow is a mobile prototype for viewers. A reminder offers one alternative from
 
 [Demo workflow](docs/mobile-demo.md) · [Codex Evidence Pack](CODEX_EVIDENCE_PACK.md) · [React and Capacitor source](mobile) · [Project guidance](AGENTS.md)
 
+## A five-minute break with Winnow
+
+Choose **Unwind** and **5m**. Winnow picks a short walk through Kyoto from your queue. Afterward, record whether those minutes felt worthwhile. Your ratings guide future picks for the same goal.
+
+| Choose a pick | Rate the experience | Review your week |
+|:---:|:---:|:---:|
+| [<img src="docs/screenshots/today.jpg" width="260" alt="Today suggests A quiet morning in Kyoto for a five-minute break">](docs/screenshots/today.jpg) | [<img src="docs/screenshots/reflection.jpg" width="260" alt="A Yes rating with five minutes and a short takeaway">](docs/screenshots/reflection.jpg) | [<img src="docs/screenshots/week.jpg" width="260" alt="A sample week with 75% worthwhile time and 33% rating coverage">](docs/screenshots/week.jpg) |
+
+<details>
+<summary>See the saved queue, reminder settings and content diary</summary>
+
+| Saved | Nudges | Diary |
+|:---:|:---:|:---:|
+| [<img src="docs/screenshots/saved.jpg" width="260" alt="Five sample links across YouTube, Instagram, Facebook and podcasts">](docs/screenshots/saved.jpg) | [<img src="docs/screenshots/nudges.jpg" width="260" alt="Preview of an Instagram reminder after twenty minutes">](docs/screenshots/nudges.jpg) | [<img src="docs/screenshots/diary.jpg" width="260" alt="A dated sample reflection and the option to use ratings for picks">](docs/screenshots/diary.jpg) |
+
+</details>
+
+These screenshots show the browser prototype with fictional entries. The weekly example is separate from your diary. Usage reminders are simulated in the browser.
+
 ## Run the mobile prototype
 
 Use Node.js and npm. The local build used Node 26.14.0.
@@ -18,7 +37,7 @@ npm run release
 
 Open `mobile/release/Winnow.html` from the project root in a modern browser. If local storage is restricted for files, run `npm run dev` from the mobile folder and open the local address it prints. The single-file demo runs without a backend. Browser data is local to that browser and origin. Use sample data for review.
 
-**Try it** — select **Unwind** and **5m**, open **Nudges**, select **Facebook**, then **Review permissions**, enable the two demo switches, choose **Enable and preview** and **See my pick**. Finish the sample, choose a rating, enter minutes and save a reflection. In **Week**, select **Explore a sample week**. You’ll see 15 worthwhile minutes out of 20 rated (75%) and 20 rated out of 60 logged (33% coverage). Samples never change your personal score.
+**Try the reminder** — select **Unwind** and **5m**, open **Nudges**, select **Facebook**, then **Review permissions**, enable the two demo switches, choose **Enable and preview** and **See my pick**. Finish the sample, choose a rating, enter minutes and save a reflection. In **Week**, select **Explore a sample week**. You’ll see 15 worthwhile minutes out of 20 rated (75%) and 20 rated out of 60 logged (33% coverage). Samples never change your personal score.
 
 | Feature | Prototype status |
 |---|---|
@@ -30,6 +49,10 @@ Open `mobile/release/Winnow.html` from the project root in a modern browser. If 
 | Account login, Saved sync, native share sheet, feed access | Outside this prototype. |
 
 The [Android](mobile/android) and [iOS](mobile/ios) projects use the same React interface. Their assets and plugins have been synced. Neither has been compiled or signed here. Apple signing must include the Family Controls entitlement for both the app and the monitor extension. See the [device test checklist](docs/mobile-demo.md#device-verification-checklist). The mobile prototype stores its queue separately from the original shared server.
+
+## Share a runnable demo
+
+The [release guide](docs/runnable-demo.md) covers a browser link through GitHub Pages and a downloadable GitHub Release. The [Pages workflow](.github/workflows/winnow-pages.yml) runs only when started manually. Both options use the same standalone HTML file.
 
 ## Verify locally
 
