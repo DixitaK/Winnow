@@ -6,24 +6,7 @@ Winnow is a mobile prototype for viewers. A reminder offers one alternative from
 
 [Demo workflow](docs/mobile-demo.md) · [Codex Evidence Pack](CODEX_EVIDENCE_PACK.md) · [React and Capacitor source](mobile) · [Project guidance](AGENTS.md)
 
-## A five-minute break with Winnow
-
-Choose **Unwind** and **5m**. Winnow picks a short walk through Kyoto from your queue. Afterward, record whether those minutes felt worthwhile. Your ratings guide future picks for the same goal.
-
-| Choose a pick | Rate the experience | Review your week |
-|:---:|:---:|:---:|
-| [<img src="docs/screenshots/today.jpg" width="260" alt="Today suggests A quiet morning in Kyoto for a five-minute break">](docs/screenshots/today.jpg) | [<img src="docs/screenshots/reflection.jpg" width="260" alt="A Yes rating with five minutes and a short takeaway">](docs/screenshots/reflection.jpg) | [<img src="docs/screenshots/week.jpg" width="260" alt="A sample week with 75% worthwhile time and 33% rating coverage">](docs/screenshots/week.jpg) |
-
-<details>
-<summary>See the saved queue, reminder settings and content diary</summary>
-
-| Saved | Nudges | Diary |
-|:---:|:---:|:---:|
-| [<img src="docs/screenshots/saved.jpg" width="260" alt="Five sample links across YouTube, Instagram, Facebook and podcasts">](docs/screenshots/saved.jpg) | [<img src="docs/screenshots/nudges.jpg" width="260" alt="Preview of an Instagram reminder after twenty minutes">](docs/screenshots/nudges.jpg) | [<img src="docs/screenshots/diary.jpg" width="260" alt="A dated sample reflection and the option to use ratings for picks">](docs/screenshots/diary.jpg) |
-
-</details>
-
-These screenshots show the browser prototype with fictional entries. The weekly example is separate from your diary. Usage reminders are simulated in the browser.
+**[Try Winnow live](https://dixitak.github.io/Winnow/)** · No login or installation required. The browser demo uses sample content and simulates usage reminders.
 
 ## Run the mobile prototype
 

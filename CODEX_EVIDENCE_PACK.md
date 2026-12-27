@@ -15,7 +15,7 @@ Winnow helps viewers decide what to watch, read or listen to when they have only
 | Solo-builder confirmation | N/A for a signed or explicit declaration. One Git author identity across all eleven commits at cutoff. |
 | Repository URL | [DixitaK/Winnow](https://github.com/DixitaK/Winnow) · public repository verified after the session snapshot. |
 | Runnable release | Local standalone `Winnow.html` in the review bundle. Rebuild with `npm ci` and `npm run release` in `mobile/`. See the [walkthrough](docs/mobile-demo.md). |
-| Public live URL | N/A. The browser release is prepared locally. |
+| Public live URL | [Winnow on GitHub Pages](https://dixitak.github.io/Winnow/) · verified after the session snapshot. |
 | Session S1 | `01a2b6b6-138a-7102-b19e-7506608514d2` |
 | First and last log timestamps | 2026-12-27T08:55:15.659Z → 2026-12-27T17:44:09.178Z |
 | Elapsed window | 08:48:53.519 (hours, minutes, seconds). Includes idle time between turns. |
@@ -119,7 +119,7 @@ Verified with `git log --stat --date=iso` on `main`. Git author dates retain the
 
 ### Release preparation after the snapshot
 
-The GitHub connector verified the public repository. Browser automation captured [six mobile views](README.md#a-five-minute-break-with-winnow) at 430 × 932 using sample entries. The local release build reproduced the same standalone HTML. The [manual Pages workflow](.github/workflows/winnow-pages.yml) and [release guide](docs/runnable-demo.md) prepare a judge-facing link. No hosted deployment or native installation is claimed. These checks fall outside the usage totals above.
+The GitHub connector verified the public repository. Browser automation captured [six mobile views](docs/screenshots) at 430 × 932 using sample entries. The local release build reproduced the same standalone HTML. The [manual Pages workflow](.github/workflows/winnow-pages.yml) and [release guide](docs/runnable-demo.md) document the browser release. A public request to the Pages URL returned HTTP 200 and the Winnow app with sample picks and weekly reporting. Native installation remains unverified. These checks fall outside the usage totals above.
 
 ## 4. Chronological Session & Turn Log
 
